@@ -1,0 +1,288 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import HexagonBackground from '@/components/HexagonBackground'
+import { thankYouSearchPath } from '@/lib/thank-you-path'
+
+const RULES = [
+  'This registration is strictly for GCMA membership.',
+  'Membership does not authorize individuals to independently organize or conduct charity activities in the name of GCMA.',
+  'Any member wishing to initiate, participate in, coordinate, or organize a charity project, humanitarian programme, or community service initiative under GCMA must first inform the GCMA authority.',
+  'No member is permitted to promote fundraising, collect donations or raise funds in the name of GCMA.',
+  'Written approval must be obtained from the authorized GCMA authority before undertaking any activity.',
+  "All members must respect GCMA's rules, regulations, policies, and decisions.",
+  'Students under 18 years of age must have parent/guardian consent for membership and participation in approved activities.',
+]
+
+const CATEGORIES = [
+  'Doctor / Nurse',
+  'Healthcare Worker',
+  'Qualified Professional (Other Sector)',
+  'Student (14 - 21 Years)',
+  'Student (10 - 13 Years)',
+]
+
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Not sure']
+
+const inputClass =
+  'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-4 py-2.5 text-[#2a241d] placeholder:text-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold-metallic disabled:opacity-60'
+const labelClass = 'mb-1.5 block text-sm font-medium text-[#2a241d]'
+const sectionTitle = 'text-lg font-bold text-[#6e531d] mb-4'
+
+function ageFrom(dob: string): number | null {
+  const d = new Date(dob)
+  if (!dob || Number.isNaN(d.getTime())) return null
+  return Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 3600 * 1000))
+}
+
+export default function VolunteerPage() {
+  const router = useRouter()
+  const [dob, setDob] = useState('')
+  const [category, setCategory] = useState('')
+  /** The form unlocks only after the rules & regulations are accepted. */
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const age = useMemo(() => ageFrom(dob), [dob])
+  const needsGuardian = age !== null ? age < 18 : category.startsWith('Student')
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!acceptedTerms) {
+      setError('Please read and accept the rules & regulations first.')
+      return
+    }
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/submissions/volunteer-membership', {
+        method: 'POST',
+        body: new FormData(e.currentTarget),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.success) {
+        router.push(thankYouSearchPath('volunteer-membership'))
+      } else {
+        throw new Error(data.error || data.message || 'Submission failed. Please try again.')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Submission failed. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <main className="relative min-h-screen">
+      <HexagonBackground />
+
+      <nav className="relative z-20 pt-6 px-4">
+        <div className="max-w-5xl mx-auto">
+          <Link href="/" className="inline-flex items-center text-gold-metallic hover:text-gold-bright transition-colors">
+            ← Back to Home
+          </Link>
+        </div>
+      </nav>
+
+      <section className="relative z-10 px-4 py-8">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <header className="rounded-2xl bg-[#3d1f0a] px-6 py-8 text-center shadow-xl md:px-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#e2b457]">GCMA – Together for Humanity</p>
+            <h1 className="mt-3 text-3xl font-extrabold md:text-4xl" style={{ color: '#ffffff' }}>Volunteer Membership Registration</h1>
+            <p className="mt-3 italic text-[#f3dfb4]">Together We Care • Together We Serve</p>
+          </header>
+
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+            {/* Purpose + rules */}
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-lg">
+                <h2 className={sectionTitle}>Membership purpose</h2>
+                <p className="text-[#4a4238] leading-relaxed">
+                  GCMA welcomes doctors, nurses, healthcare workers, qualified professionals from all sectors, and
+                  students to become members of GCMA – Together for Humanity.
+                </p>
+                <p className="mt-3 text-[#4a4238] leading-relaxed">
+                  Membership provides an opportunity to be associated with GCMA and support its humanitarian vision.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-lg">
+                <h2 className={sectionTitle}>Important rules &amp; regulations</h2>
+                <ol className="list-decimal space-y-3 pl-5 text-sm text-[#2a241d] leading-relaxed">
+                  {RULES.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ol>
+                <label
+                  className={`mt-5 flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+                    acceptedTerms ? 'border-[#1f5d3a] bg-[#1f5d3a]/5 text-[#1f5d3a]' : 'border-gold-metallic bg-[#f9f2e7] text-[#2a241d]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => {
+                      setAcceptedTerms(e.target.checked)
+                      setError(null)
+                    }}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#1f5d3a]"
+                  />
+                  I have read and agree to the Important Rules &amp; Regulations above.
+                </label>
+              </div>
+            </div>
+
+            {/* Form */}
+            <form
+              onSubmit={handleSubmit}
+              aria-disabled={!acceptedTerms}
+              className="relative space-y-8 rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-xl md:p-8"
+            >
+              {!acceptedTerms ? (
+                <div className="sticky top-4 z-10 -mx-2 rounded-xl border border-gold-metallic/60 bg-[#fff8e8] px-4 py-3 text-center text-sm font-semibold text-[#6e531d] shadow">
+                  🔒 Please read and accept the rules &amp; regulations to unlock this form.
+                </div>
+              ) : null}
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+                <legend className={sectionTitle}>1. Personal details</legend>
+                <div>
+                  <label htmlFor="fullName" className={labelClass}>Full name *</label>
+                  <input id="fullName" name="fullName" required className={inputClass} />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="dateOfBirth" className={labelClass}>Date of birth *</label>
+                    <input
+                      id="dateOfBirth"
+                      name="dateOfBirth"
+                      type="date"
+                      required
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      max={new Date().toISOString().slice(0, 10)}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="gender" className={labelClass}>Gender *</label>
+                    <select id="gender" name="gender" required defaultValue="" className={inputClass}>
+                      <option value="" disabled>Select</option>
+                      <option>Female</option>
+                      <option>Male</option>
+                      <option>Other</option>
+                      <option>Prefer not to say</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="bloodGroup" className={labelClass}>Blood group</label>
+                    <select id="bloodGroup" name="bloodGroup" defaultValue="" className={inputClass}>
+                      <option value="">Select</option>
+                      {BLOOD_GROUPS.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="mobile" className={labelClass}>Mobile / WhatsApp *</label>
+                    <input id="mobile" name="mobile" type="tel" required className={inputClass} />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="email" className={labelClass}>Email</label>
+                  <input id="email" name="email" type="email" className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="address" className={labelClass}>Address *</label>
+                  <textarea id="address" name="address" rows={3} required className={`${inputClass} resize-none`} />
+                </div>
+              </fieldset>
+
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
+                <legend className={sectionTitle}>2. Membership category *</legend>
+                {CATEGORIES.map((c) => (
+                  <label key={c} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gold-metallic/25 px-4 py-2.5 text-[#2a241d] hover:bg-[#f9f2e7]/60">
+                    <input
+                      type="radio"
+                      name="category"
+                      value={c}
+                      required
+                      checked={category === c}
+                      onChange={() => setCategory(c)}
+                      className="accent-[#6e531d]"
+                    />
+                    {c}
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+                <legend className={sectionTitle}>3. Educational / professional details</legend>
+                <div>
+                  <label htmlFor="qualification" className={labelClass}>Qualification / Class *</label>
+                  <input id="qualification" name="qualification" required className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="institution" className={labelClass}>School / College / Workplace *</label>
+                  <input id="institution" name="institution" required className={inputClass} />
+                </div>
+              </fieldset>
+
+              {needsGuardian ? (
+                <fieldset disabled={isSubmitting || !acceptedTerms} className="space-y-4 rounded-xl border border-amber-500/40 bg-amber-50 p-4">
+                  <legend className="px-1 text-sm font-bold text-[#6e531d]">Parent / guardian consent (under 18)</legend>
+                  <div>
+                    <label htmlFor="guardianName" className={labelClass}>Parent / guardian name *</label>
+                    <input id="guardianName" name="guardianName" required className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="guardianPhone" className={labelClass}>Parent / guardian phone *</label>
+                    <input id="guardianPhone" name="guardianPhone" type="tel" required className={inputClass} />
+                  </div>
+                  <label className="flex items-start gap-3 text-sm text-[#2a241d]">
+                    <input type="checkbox" name="guardianConsent" value="yes" required className="mt-1 accent-[#6e531d]" />
+                    As parent/guardian, I consent to this membership and to participation in GCMA-approved activities.
+                  </label>
+                </fieldset>
+              ) : null}
+
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+                <legend className={sectionTitle}>Member declaration</legend>
+                <p className="text-sm text-[#4a4238] leading-relaxed">
+                  I hereby apply for membership in GCMA – Together for Humanity. I understand that membership alone does
+                  not grant me authority to conduct any charity or humanitarian activity on behalf of GCMA. I agree to
+                  inform the GCMA authority and obtain prior written approval before undertaking any activity under the
+                  organization&apos;s name. I undertake to follow all GCMA rules and regulations.
+                </p>
+                <input type="hidden" name="agreeRules" value={acceptedTerms ? 'yes' : ''} />
+                <label className="flex items-start gap-3 text-sm text-[#2a241d]">
+                  <input type="checkbox" name="agreeDeclaration" value="yes" required className="mt-1 accent-[#6e531d]" />
+                  I accept the Member Declaration.
+                </label>
+              </fieldset>
+
+              {error ? (
+                <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 py-3 text-center text-sm text-red-600">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={isSubmitting || !acceptedTerms}
+                className="btn-gold w-full px-6 py-3 text-base font-bold disabled:opacity-60"
+              >
+                {isSubmitting ? 'Submitting…' : 'Submit membership registration'}
+              </button>
+              <p className="text-center text-xs italic text-[#4a4238]">
+                Together we serve. Together we care. Together we make a difference.
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}

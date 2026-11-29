@@ -6,11 +6,11 @@ export default function WhatsAppFloatButton() {
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 rounded-full bg-[#25D366] py-3 pl-4 pr-3 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.02] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-base"
+      className="float-whatsapp flex items-center gap-2 rounded-full bg-[#25D366] py-3 pl-4 pr-3 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.02] hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-base"
       aria-label="Message us on WhatsApp"
     >
       <span className="pl-0.5">Message us</span>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm md:h-12 md:w-12" aria-hidden="true">
+      <span className="float-whatsapp-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm md:h-12 md:w-12" aria-hidden="true">
         <svg className="h-6 w-6 text-white md:h-7 md:w-7" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           <path
             fill="currentColor"

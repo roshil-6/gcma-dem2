@@ -4,6 +4,8 @@ import HomeSeoIntro from '@/components/HomeSeoIntro'
 import JsonLd from '@/components/JsonLd'
 import Link from 'next/link'
 import CoreServicesSection from '@/components/CoreServicesSection'
+import BookPages from '@/components/BookPages'
+import SiteHeader from '@/components/SiteHeader'
 import { webPageJsonLd } from '@/lib/seo-jsonld'
 import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo'
 
@@ -12,6 +14,23 @@ const BeliefStatementSection = dynamic(() => import('@/components/BeliefStatemen
 const WeListenSection = dynamic(() => import('@/components/WeListenSection'))
 const HumanitarianAidSection = dynamic(() => import('@/components/HumanitarianAidSection'))
 const BreakTheSilenceSection = dynamic(() => import('@/components/BreakTheSilenceSection'))
+
+const BOOK_TITLES = [
+  'Welcome',
+  'Who we are',
+  'What we do',
+  'Study abroad',
+  'Our belief',
+  'We listen',
+  'Humanitarian aid',
+  'Break the Silence',
+  'Contact & legal',
+]
+
+/** Centers a section vertically on its book page; tall content scrolls inside the page. */
+function Sheet({ children }: { children: React.ReactNode }) {
+  return <div className="flex min-h-full flex-col justify-center pb-20 pt-20 md:pb-16 md:pt-24">{children}</div>
+}
 
 export default function Home() {
   const homeWebPage = webPageJsonLd({
@@ -23,16 +42,19 @@ export default function Home() {
   return (
     <main className="relative min-h-screen">
       <JsonLd data={homeWebPage} />
+      <SiteHeader />
+      <BookPages titles={BOOK_TITLES}>
       <Hero />
-      <HomeSeoIntro />
-      <CoreServicesSection />
-      <StudyAbroadSection />
-      <BeliefStatementSection />
-      <WeListenSection />
-      <HumanitarianAidSection />
-      <BreakTheSilenceSection />
+      <Sheet><HomeSeoIntro /></Sheet>
+      <Sheet><CoreServicesSection /></Sheet>
+      <Sheet><StudyAbroadSection /></Sheet>
+      <Sheet><BeliefStatementSection /></Sheet>
+      <Sheet><WeListenSection /></Sheet>
+      <Sheet><HumanitarianAidSection /></Sheet>
+      <Sheet><BreakTheSilenceSection /></Sheet>
 
       {/* Footer with Legal Disclosure */}
+      <Sheet>
       <footer className="relative z-10 py-12 px-4 border-t border-gold-metallic/20">
         <div className="max-w-6xl mx-auto text-center space-y-4">
           <div className="glass-card rounded-lg p-6 max-w-3xl mx-auto space-y-3 text-left">
@@ -72,6 +94,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+      </Sheet>
+      </BookPages>
     </main>
   )
 }
