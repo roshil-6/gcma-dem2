@@ -2233,14 +2233,6 @@ body.theme-light .float-whatsapp span {
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.news-ticker-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #e2b457;
-  animation: news-pulse 1.6s ease-in-out infinite;
-}
-@keyframes news-pulse { 50% { opacity: 0.25; } }
 .news-ticker-viewport {
   position: relative;
   flex: 1;

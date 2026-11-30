@@ -25,7 +25,6 @@ export default function NewsTicker() {
   return (
     <section aria-label="Migration safety in the news" className="news-ticker">
       <div className="news-ticker-label">
-        <span className="news-ticker-dot" aria-hidden />
         In the news
       </div>
       <div className="news-ticker-viewport">
