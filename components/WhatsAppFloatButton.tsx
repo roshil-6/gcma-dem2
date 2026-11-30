@@ -1,4 +1,4 @@
-const WHATSAPP_URL = 'https://wa.me/918129623504'
+import { WHATSAPP_URL } from '@/lib/contact-channels'
 
 export default function WhatsAppFloatButton() {
   return (

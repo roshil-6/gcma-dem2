@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { helpGroups, serviceGroups } from '@/components/HeroPathButtons'
+import { contactChannels, helpGroups, helpServiceLinks } from '@/components/HeroPathButtons'
 
 type PrimaryNavLink = { href: string; label: string; compactLabel?: string }
 
@@ -78,8 +78,19 @@ export default function SiteHeader() {
             </Link>
 
             {([
-              ['help', 'I need help · free', helpGroups],
-              ['services', 'Explore our services', serviceGroups],
+              [
+                'help',
+                'I need help',
+                [{ title: 'Reach us', links: contactChannels }],
+              ],
+              [
+                'services',
+                'Explore our services',
+                [
+                  { title: 'Community service · free', links: helpGroups.flatMap((g) => g.links) },
+                  { title: 'Our services', links: helpServiceLinks },
+                ],
+              ],
             ] as const).map(([key, label, groups]) => (
               <div key={key}>
                 <button
@@ -92,10 +103,15 @@ export default function SiteHeader() {
                 </button>
                 {mobileSection === key ? (
                   <div className="pl-4 [&_a]:!font-sans [&_a]:!text-sm">
-                    {groups.flatMap((g) => g.links).map((link) => (
-                      <Link key={link.href} href={link.href} className={mobileNavLinkClass} onClick={closeMobileMenu}>
-                        {link.label}
-                      </Link>
+                    {groups.map((g, gi) => (
+                      <div key={g.title ?? gi}>
+                        {g.title ? <p className="eyebrow mt-4">{g.title}</p> : null}
+                        {g.links.map((link) => (
+                          <Link key={link.href} href={link.href} className={mobileNavLinkClass} onClick={closeMobileMenu}>
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
                     ))}
                   </div>
                 ) : null}

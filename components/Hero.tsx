@@ -63,7 +63,7 @@ export default function Hero() {
   return (
     <section
       ref={heroRef}
-      className="relative z-10 min-h-[100dvh] overflow-x-hidden md:overflow-visible hero-background md:h-screen md:min-h-screen"
+      className="relative z-10 min-h-[100dvh] overflow-x-hidden md:overflow-visible hero-background md:h-full md:min-h-full"
     >
 
       {hasHeroImage ? (
@@ -71,18 +71,6 @@ export default function Hero() {
           {/* Desktop: hero image covering full viewport and blended with theme backgrounds */}
           <div className="absolute inset-0 z-0 hidden overflow-hidden md:block">
             <div className="absolute inset-0 bg-[#ffffff]" aria-hidden />
-            <img
-              src={desktopHeroImage}
-              alt="GCMA Hero"
-              className="absolute left-0 top-0 h-full w-full object-contain"
-              style={{ objectPosition: 'center top' }}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              onError={() => {
-                setDesktopHeroImageIndex((current) => current + 1)
-              }}
-            />
             <HeroMobileParticles className="z-[12]" />
 
 
@@ -118,8 +106,23 @@ export default function Hero() {
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-1/2 z-20 w-full max-w-2xl -translate-x-1/2 px-4">
-              <HeroPathButtons direction="up" />
+            {/* First screen: poster, the two buttons, free vs paid side by side, then the news */}
+            <div className="relative z-20 flex h-full flex-col items-center pt-[4.5rem]">
+              <img
+                src={desktopHeroImage}
+                alt="GCMA Hero"
+                className="min-h-0 w-[82%] flex-1 object-contain px-6"
+                style={{ objectPosition: 'center center' }}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                onError={() => {
+                  setDesktopHeroImageIndex((current) => current + 1)
+                }}
+              />
+              <div className="mb-6 mt-3 w-full max-w-2xl px-6">
+                <HeroPathButtons direction="up" />
+              </div>
             </div>
           </div>
 
@@ -130,7 +133,7 @@ export default function Hero() {
                 src={mobileHeroImage}
                 alt="GCMA hero poster"
                 className="w-full block"
-                style={{ objectFit: 'contain', objectPosition: 'center', width: '100%', height: '220px' }}
+                style={{ objectFit: 'contain', objectPosition: 'center', width: '100%', height: '180px' }}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"

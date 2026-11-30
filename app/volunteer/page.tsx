@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import HexagonBackground from '@/components/HexagonBackground'
 import { thankYouSearchPath } from '@/lib/thank-you-path'
+import { prepareSubmissionFormData } from '@/lib/prepare-submission-form-data'
 
 const RULES = [
   'This registration is strictly for GCMA membership.',
@@ -30,6 +31,24 @@ const inputClass =
   'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-4 py-2.5 text-[#2a241d] placeholder:text-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold-metallic disabled:opacity-60'
 const labelClass = 'mb-1.5 block text-sm font-medium text-[#2a241d]'
 const sectionTitle = 'text-lg font-bold text-[#6e531d] mb-4'
+const fileClass =
+  'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-3 py-2 text-sm text-[#2a241d] focus:outline-none focus:ring-2 focus:ring-gold-metallic file:mr-3 file:rounded-md file:border-0 file:bg-gold-metallic file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-black hover:file:bg-gold-bright'
+
+const ID_TYPES = ['Aadhaar card', 'Passport', 'Driving licence', 'Voter ID', 'PAN card', 'School / college ID card', 'Other government ID']
+const ID_MAX_MB = 10
+const PHOTO_MAX_MB = 5
+
+/** Rejects an oversized file right away instead of after a slow upload. */
+function checkFile(e: React.ChangeEvent<HTMLInputElement>, maxMb: number): boolean {
+  const input = e.target
+  const f = input.files?.[0]
+  if (f && f.size > maxMb * 1024 * 1024) {
+    alert(`"${f.name}" is larger than ${maxMb} MB. Please choose a smaller file.`)
+    input.value = ''
+    return false
+  }
+  return !!f
+}
 
 function ageFrom(dob: string): number | null {
   const d = new Date(dob)
@@ -45,6 +64,7 @@ export default function VolunteerPage() {
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
 
   const age = useMemo(() => ageFrom(dob), [dob])
   const needsGuardian = age !== null ? age < 18 : category.startsWith('Student')
@@ -58,9 +78,10 @@ export default function VolunteerPage() {
     setIsSubmitting(true)
     setError(null)
     try {
+      const body = await prepareSubmissionFormData(new FormData(e.currentTarget), 'volunteer-membership')
       const res = await fetch('/api/submissions/volunteer-membership', {
         method: 'POST',
-        body: new FormData(e.currentTarget),
+        body,
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.success) {
@@ -227,6 +248,64 @@ export default function VolunteerPage() {
                 <div>
                   <label htmlFor="institution" className={labelClass}>School / College / Workplace *</label>
                   <input id="institution" name="institution" required className={inputClass} />
+                </div>
+              </fieldset>
+
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+                <legend className={sectionTitle}>4. Documents</legend>
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="idProofType" className={labelClass}>ID proof type *</label>
+                      <select id="idProofType" name="idProofType" required defaultValue="" className={inputClass}>
+                        <option value="" disabled>Select</option>
+                        {ID_TYPES.map((t) => (
+                          <option key={t}>{t}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="idProof" className={labelClass}>Upload ID proof *</label>
+                      <input
+                        id="idProof"
+                        name="idProof"
+                        type="file"
+                        required
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf"
+                        onChange={(e) => checkFile(e, ID_MAX_MB)}
+                        className={fileClass}
+                      />
+                      <p className="mt-1 text-xs text-[#6b6157]">PDF or photo of the ID (front side, clearly readable). Max {ID_MAX_MB} MB.</p>
+                    </div>
+                    <div>
+                      <label htmlFor="photo" className={labelClass}>Passport-size photo *</label>
+                      <input
+                        id="photo"
+                        name="photo"
+                        type="file"
+                        required
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                        onChange={(e) => {
+                          const ok = checkFile(e, PHOTO_MAX_MB)
+                          const f = e.target.files?.[0]
+                          setPhotoPreview((old) => {
+                            if (old) URL.revokeObjectURL(old)
+                            return ok && f ? URL.createObjectURL(f) : null
+                          })
+                        }}
+                        className={fileClass}
+                      />
+                      <p className="mt-1 text-xs text-[#6b6157]">Recent colour photo, plain background, face clearly visible. JPG/PNG, max {PHOTO_MAX_MB} MB.</p>
+                    </div>
+                  </div>
+                  <div className="flex h-[9rem] w-[7rem] items-center justify-center overflow-hidden rounded-md border border-dashed border-gold-metallic/50 bg-[#f9f2e7]/40 text-center text-[0.65rem] uppercase tracking-wider text-[#8a7a66] sm:mt-7">
+                    {photoPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photoPreview} alt="Your photo preview" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="px-2">Photo preview<br />35 × 45 mm</span>
+                    )}
+                  </div>
                 </div>
               </fieldset>
 
