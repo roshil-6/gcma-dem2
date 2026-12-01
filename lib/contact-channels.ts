@@ -12,6 +12,5 @@ export const OFFICE_ADDRESS_LINES = [
   'Metro Nagar, Kundannur P.O., Maradu',
   'Kochi, Keralam 682304',
 ]
-export const OFFICE_MAPS_URL =
-  'https://www.google.com/maps/search/?api=1&query=' +
-  encodeURIComponent('Lotus Square, Metro Nagar, Kundannur, Maradu, Kochi 682304')
+/** The office's Google Maps listing (share link supplied by GCMA). */
+export const OFFICE_MAPS_URL = 'https://share.google/6pEPpIinurMKT8tBo'

@@ -28,15 +28,16 @@ const CATEGORIES = [
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Not sure']
 
 const inputClass =
-  'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-4 py-2.5 text-[#2a241d] placeholder:text-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold-metallic disabled:opacity-60'
-const labelClass = 'mb-1.5 block text-sm font-medium text-[#2a241d]'
-const sectionTitle = 'text-lg font-bold text-[#6e531d] mb-4'
+  'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-3.5 py-2 text-[#2a241d] placeholder:text-gray-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold-metallic disabled:opacity-60'
+const labelClass = 'mb-1 block text-sm font-medium text-[#2a241d]'
+const sectionTitle = 'text-base font-bold text-[#6e531d] mb-3'
 const fileClass =
   'w-full rounded-lg border border-gold-metallic/35 bg-[#f9f2e7]/30 px-3 py-2 text-sm text-[#2a241d] focus:outline-none focus:ring-2 focus:ring-gold-metallic file:mr-3 file:rounded-md file:border-0 file:bg-gold-metallic file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-black hover:file:bg-gold-bright'
 
 const ID_TYPES = ['Aadhaar card', 'Passport', 'Driving licence', 'Voter ID', 'PAN card', 'School / college ID card', 'Other government ID']
 const ID_MAX_MB = 10
 const PHOTO_MAX_MB = 5
+const SIGNATURE_MAX_MB = 5
 
 /** Rejects an oversized file right away instead of after a slow upload. */
 function checkFile(e: React.ChangeEvent<HTMLInputElement>, maxMb: number): boolean {
@@ -65,6 +66,7 @@ export default function VolunteerPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [signaturePreview, setSignaturePreview] = useState<string | null>(null)
 
   const age = useMemo(() => ageFrom(dob), [dob])
   const needsGuardian = age !== null ? age < 18 : category.startsWith('Student')
@@ -108,18 +110,39 @@ export default function VolunteerPage() {
         </div>
       </nav>
 
-      <section className="relative z-10 px-4 py-8">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <header className="rounded-2xl bg-[#3d1f0a] px-6 py-8 text-center shadow-xl md:px-10">
+      <section className="relative z-10 px-4 pb-10 pt-4">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <header className="rounded-2xl bg-[#3d1f0a] px-6 py-6 text-center shadow-xl md:px-10">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#e2b457]">GCMA – Together for Humanity</p>
             <h1 className="mt-3 text-3xl font-extrabold md:text-4xl" style={{ color: '#ffffff' }}>Volunteer Membership Registration</h1>
-            <p className="mt-3 italic text-[#f3dfb4]">Together We Care • Together We Serve</p>
+            <p className="mt-3 text-[#f3dfb4]">Together We Care • Together We Serve</p>
           </header>
 
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr] lg:items-start">
             {/* Purpose + rules */}
-            <div className="space-y-6">
-              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-lg">
+            <div className="space-y-5">
+              <figure className="relative overflow-hidden rounded-2xl border border-gold-metallic/35 bg-white shadow-lg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/home/seo-intro.jpg"
+                  alt="Volunteers handing out water, aid and medicine"
+                  className="aspect-[16/8] w-full object-cover object-[center_30%]"
+                  loading="eager"
+                  decoding="async"
+                />
+                <figcaption
+                  className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2b1606]/85 via-[#2b1606]/40 to-transparent px-5 pb-4 pt-10"
+                >
+                  <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.22em]" style={{ color: '#e2b457' }}>
+                    Together for Humanity
+                  </span>
+                  <span className="mt-1 block font-display text-lg leading-snug" style={{ color: '#fbf8f1' }}>
+                    Give your time. Change a life.
+                  </span>
+                </figcaption>
+              </figure>
+
+              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-5 shadow-lg">
                 <h2 className={sectionTitle}>Membership purpose</h2>
                 <p className="text-[#4a4238] leading-relaxed">
                   GCMA welcomes doctors, nurses, healthcare workers, qualified professionals from all sectors, and
@@ -130,15 +153,15 @@ export default function VolunteerPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-lg">
+              <div className="rounded-2xl border border-gold-metallic/35 bg-white p-5 shadow-lg">
                 <h2 className={sectionTitle}>Important rules &amp; regulations</h2>
-                <ol className="list-decimal space-y-3 pl-5 text-sm text-[#2a241d] leading-relaxed">
+                <ol className="list-decimal space-y-1.5 pl-5 text-[0.82rem] text-[#2a241d] leading-relaxed">
                   {RULES.map((r) => (
                     <li key={r}>{r}</li>
                   ))}
                 </ol>
                 <label
-                  className={`mt-5 flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${
+                  className={`mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-sm font-semibold transition-colors ${
                     acceptedTerms ? 'border-[#1f5d3a] bg-[#1f5d3a]/5 text-[#1f5d3a]' : 'border-gold-metallic bg-[#f9f2e7] text-[#2a241d]'
                   }`}
                 >
@@ -160,20 +183,26 @@ export default function VolunteerPage() {
             <form
               onSubmit={handleSubmit}
               aria-disabled={!acceptedTerms}
-              className="relative space-y-8 rounded-2xl border border-gold-metallic/35 bg-white p-6 shadow-xl md:p-8"
+              className="relative space-y-6 rounded-2xl border border-gold-metallic/35 bg-white p-5 shadow-xl md:p-6"
             >
               {!acceptedTerms ? (
                 <div className="sticky top-4 z-10 -mx-2 rounded-xl border border-gold-metallic/60 bg-[#fff8e8] px-4 py-3 text-center text-sm font-semibold text-[#6e531d] shadow">
                   🔒 Please read and accept the rules &amp; regulations to unlock this form.
                 </div>
               ) : null}
-              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
                 <legend className={sectionTitle}>1. Personal details</legend>
-                <div>
-                  <label htmlFor="fullName" className={labelClass}>Full name *</label>
-                  <input id="fullName" name="fullName" required className={inputClass} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="fullName" className={labelClass}>Full name *</label>
+                    <input id="fullName" name="fullName" required className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className={labelClass}>Email</label>
+                    <input id="email" name="email" type="email" className={inputClass} />
+                  </div>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="dateOfBirth" className={labelClass}>Date of birth *</label>
                     <input
@@ -212,19 +241,15 @@ export default function VolunteerPage() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="email" className={labelClass}>Email</label>
-                  <input id="email" name="email" type="email" className={inputClass} />
-                </div>
-                <div>
                   <label htmlFor="address" className={labelClass}>Address *</label>
-                  <textarea id="address" name="address" rows={3} required className={`${inputClass} resize-none`} />
+                  <textarea id="address" name="address" rows={2} required className={`${inputClass} resize-none`} />
                 </div>
               </fieldset>
 
-              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`grid gap-2 sm:grid-cols-2 ${acceptedTerms ? '' : 'opacity-50'}`}>
                 <legend className={sectionTitle}>2. Membership category *</legend>
                 {CATEGORIES.map((c) => (
-                  <label key={c} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gold-metallic/25 px-4 py-2.5 text-[#2a241d] hover:bg-[#f9f2e7]/60">
+                  <label key={c} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gold-metallic/25 px-3 py-2 text-sm text-[#2a241d] hover:bg-[#f9f2e7]/60 has-[:checked]:border-[#6e531d] has-[:checked]:bg-[#f9f2e7]">
                     <input
                       type="radio"
                       name="category"
@@ -239,8 +264,9 @@ export default function VolunteerPage() {
                 ))}
               </fieldset>
 
-              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
                 <legend className={sectionTitle}>3. Educational / professional details</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="qualification" className={labelClass}>Qualification / Class *</label>
                   <input id="qualification" name="qualification" required className={inputClass} />
@@ -249,12 +275,13 @@ export default function VolunteerPage() {
                   <label htmlFor="institution" className={labelClass}>School / College / Workplace *</label>
                   <input id="institution" name="institution" required className={inputClass} />
                 </div>
+                </div>
               </fieldset>
 
-              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
                 <legend className={sectionTitle}>4. Documents</legend>
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     <div>
                       <label htmlFor="idProofType" className={labelClass}>ID proof type *</label>
                       <select id="idProofType" name="idProofType" required defaultValue="" className={inputClass}>
@@ -327,7 +354,7 @@ export default function VolunteerPage() {
                 </fieldset>
               ) : null}
 
-              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-4 ${acceptedTerms ? '' : 'opacity-50'}`}>
+              <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
                 <legend className={sectionTitle}>Member declaration</legend>
                 <p className="text-sm text-[#4a4238] leading-relaxed">
                   I hereby apply for membership in GCMA – Together for Humanity. I understand that membership alone does
@@ -340,6 +367,38 @@ export default function VolunteerPage() {
                   <input type="checkbox" name="agreeDeclaration" value="yes" required className="mt-1 accent-[#6e531d]" />
                   I accept the Member Declaration.
                 </label>
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+                  <div>
+                    <label htmlFor="signature" className={labelClass}>Upload your signature *</label>
+                    <input
+                      id="signature"
+                      name="signature"
+                      type="file"
+                      required
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      onChange={(e) => {
+                        const ok = checkFile(e, SIGNATURE_MAX_MB)
+                        const f = e.target.files?.[0]
+                        setSignaturePreview((old) => {
+                          if (old) URL.revokeObjectURL(old)
+                          return ok && f ? URL.createObjectURL(f) : null
+                        })
+                      }}
+                      className={fileClass}
+                    />
+                    <p className="mt-1 text-xs text-[#6b6157]">
+                      Sign on plain white paper with a dark pen and upload a clear photo or scan. JPG/PNG, max {SIGNATURE_MAX_MB} MB.
+                    </p>
+                  </div>
+                  <div className="flex h-[4.5rem] w-full items-center justify-center overflow-hidden rounded-md border border-dashed border-gold-metallic/50 bg-white text-center text-[0.65rem] uppercase tracking-wider text-[#8a7a66] sm:mt-7 sm:w-[12rem]">
+                    {signaturePreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={signaturePreview} alt="Your signature preview" className="h-full w-full object-contain p-1" />
+                    ) : (
+                      <span className="px-2">Signature preview</span>
+                    )}
+                  </div>
+                </div>
               </fieldset>
 
               {error ? (
@@ -355,7 +414,7 @@ export default function VolunteerPage() {
               >
                 {isSubmitting ? 'Submitting…' : 'Submit membership registration'}
               </button>
-              <p className="text-center text-xs italic text-[#4a4238]">
+              <p className="text-center text-xs text-[#4a4238]">
                 Together we serve. Together we care. Together we make a difference.
               </p>
             </form>

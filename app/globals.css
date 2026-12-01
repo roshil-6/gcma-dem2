@@ -2110,33 +2110,11 @@ h1, h2 {
   transform: translateY(-0.3em);
 }
 
-/* ---------- Floating actions ---------- */
-.float-whatsapp {
-  background: var(--espresso) !important;
-  color: var(--ivory) !important;
-  border: 1px solid rgba(214, 180, 106, 0.45);
-  letter-spacing: 0.06em;
-  box-shadow: 0 20px 36px -18px rgba(61, 31, 10, 0.7) !important;
-}
-.float-whatsapp .float-whatsapp-icon {
-  background: #25d366 !important;
-}
-.float-contact {
-  background: rgba(255, 253, 248, 0.92) !important;
-  border-color: var(--gold-hair) !important;
-  box-shadow: 0 20px 36px -22px rgba(61, 31, 10, 0.55) !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .btn-gold::after { display: none; }
   .nav-link-lux::after,
   .book-progress > span,
   [data-book-page] img { transition: none; }
-}
-
-body.theme-light .float-whatsapp,
-body.theme-light .float-whatsapp span {
-  color: var(--ivory) !important;
 }
 
 /* ---------- Swipe / drag to turn ---------- */
@@ -2261,7 +2239,6 @@ body.theme-light .float-whatsapp span {
 .news-ticker-outlet {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 700;
-  font-style: italic;
   color: var(--gold-line);
 }
 .news-ticker-date { font-size: 0.68rem; color: var(--ink-soft); }
@@ -2298,7 +2275,7 @@ body.theme-light .float-whatsapp span {
 .site-footer-band .footer-band-dot { color: rgba(226, 180, 87, 0.6); }
 
 /* ---------- News bar pinned to the bottom of the homepage ---------- */
-:root { --news-bar-h: 44px; }
+:root { --news-ticker-h: 64px; --news-address-h: 34px; --news-bar-h: calc(var(--news-ticker-h) + var(--news-address-h)); }
 .news-bar {
   position: fixed;
   inset-inline: 0;
@@ -2306,12 +2283,48 @@ body.theme-light .float-whatsapp span {
   z-index: 150;
   height: var(--news-bar-h);
   display: flex;
+  flex-direction: column;
 }
-.news-bar .news-ticker { border-bottom: 0; box-shadow: 0 -12px 30px -24px rgba(61, 31, 10, 0.45); }
-.news-bar .news-ticker-item { padding-block: 0; }
-/* Keep the book and the floating buttons above the bar. */
+.news-bar .news-ticker {
+  height: var(--news-ticker-h);
+  border-bottom: 0;
+  box-shadow: 0 -12px 30px -24px rgba(61, 31, 10, 0.45);
+}
+.news-bar .news-ticker-label { padding-inline: 1.5rem; font-size: 0.75rem; }
+.news-bar .news-ticker-item { padding-block: 0; padding-inline: 1.75rem; font-size: 1rem; gap: 0.75rem; }
+.news-bar .news-ticker-date { font-size: 0.78rem; }
+.news-bar .news-ticker-logo { width: 28px; height: 28px; }
+.news-bar-address {
+  height: var(--news-address-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-inline: 1rem;
+  min-width: 0;
+  background: var(--espresso);
+  color: #fbf8f1 !important;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  border-top: 1px solid rgba(214, 180, 106, 0.35);
+}
+.news-bar-address svg { color: #e2b457; }
+.news-bar-address-label {
+  color: #e2b457;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.news-bar-address:hover .truncate { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  :root { --news-ticker-h: 52px; --news-address-h: 30px; }
+  .news-bar .news-ticker-item { font-size: 0.88rem; }
+  .news-bar-address { justify-content: flex-start; font-size: 0.72rem; }
+  .news-bar-address-label { display: none; }
+}
+/* Keep the book above the bar. */
 body:has(.news-bar) .book-root { bottom: var(--news-bar-h); }
-body:has(.news-bar) .floating-actions { bottom: calc(var(--news-bar-h) + 1rem); }
 .news-ticker-logo {
   width: 20px;
   height: 20px;
@@ -2320,3 +2333,137 @@ body:has(.news-bar) .floating-actions { bottom: calc(var(--news-bar-h) + 1rem); 
   box-shadow: 0 0 0 1px var(--gold-hair);
   flex-shrink: 0;
 }
+
+/* ---------- Fuller first screen ---------- */
+.hero-canvas {
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 42%, rgba(226, 180, 87, 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(176, 138, 62, 0.12), transparent 70%),
+    linear-gradient(180deg, #fffdf8 0%, var(--ivory) 100%);
+}
+/* The poster is a transparent WebP, so it sits on the ivory page without a blend mode.
+   (mix-blend-mode: multiply made Chrome drop the poster while a book page was turning.) */
+.hero-poster { mix-blend-mode: normal; }
+.hero-frame { border: 1px solid rgba(176, 138, 62, 0.28); border-radius: 4px; }
+.hero-frame-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -1px;
+  border-top: 2px solid var(--gold-line);
+  border-left: 2px solid var(--gold-line);
+}
+.hero-side-label {
+  position: absolute;
+  top: 50%;
+  z-index: 14;
+  writing-mode: vertical-rl;
+  transform-origin: center;
+  translate: 0 -50%;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(122, 92, 40, 0.7) !important;
+  white-space: nowrap;
+}
+.hero-side-label.rotate-180 { rotate: 180deg; transform: none; }
+.hero-index { list-style: none; margin: 0; padding: 0; }
+.hero-index-item {
+  position: relative;
+  display: block;
+  padding-top: 0.85rem;
+  text-align: left;
+  border-top: 1px solid rgba(176, 138, 62, 0.35);
+}
+/* Gold rule fills from left on hover. */
+.hero-index-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--gold-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-lux, ease);
+}
+.hero-index-item:hover::before,
+.hero-index-item:focus-visible::before { transform: scaleX(1); }
+.hero-index-num {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--gold-line) !important;
+}
+.hero-index-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--espresso) !important;
+}
+.hero-index-arrow {
+  color: var(--gold-line);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.hero-index-item:hover .hero-index-arrow { opacity: 1; transform: none; }
+.hero-index-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft) !important;
+}
+
+/* Right label sits low so it clears the Swipe tab at mid-height. */
+.hero-side-label.rotate-180 { top: auto; bottom: 16%; translate: none; }
+
+/* House style: classic upright text only, no italics anywhere. */
+em, i, cite, q, dfn, var, address, blockquote { font-style: normal; }
+
+/* ---------- Book page-turn buttons ---------- */
+.book-turn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--gold-hair);
+  background: rgba(255, 253, 248, 0.88);
+  color: var(--espresso);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 30px -22px rgba(61, 31, 10, 0.55);
+  backdrop-filter: blur(12px);
+  transition: border-color 200ms ease, background 200ms ease, transform 200ms ease, opacity 200ms ease;
+}
+.book-turn-btn:hover:not(:disabled) {
+  border-color: var(--gold-line);
+  transform: translateY(-1px);
+}
+.book-turn-btn-next {
+  background: var(--espresso);
+  color: #e2b457;
+  border-color: rgba(214, 180, 106, 0.45);
+  padding: 0 1rem;
+}
+.book-turn-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* The light theme paints plain spans dark; keep text on dark buttons/bars readable. */
+.news-bar-address span:not(.news-bar-address-label) { color: #fbf8f1 !important; }
+.news-bar-address .news-bar-address-label { color: #e2b457 !important; }
+.book-turn-btn-next span { color: #e2b457 !important; }

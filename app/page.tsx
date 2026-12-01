@@ -121,6 +121,13 @@ export default function Home() {
       </BookPages>
       <div className="news-bar">
         <NewsTicker />
+        <a href={OFFICE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="news-bar-address">
+          <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z" />
+          </svg>
+          <span className="news-bar-address-label">Kochi office</span>
+          <span className="truncate">{OFFICE_ADDRESS_LINES.join(', ')}</span>
+        </a>
       </div>
     </main>
   )

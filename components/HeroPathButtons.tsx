@@ -38,7 +38,7 @@ export const serviceGroups: PathGroup[] = [
       { href: '/migration-advice/skilled-migration/canada', label: 'Skilled migration — Canada' },
       { href: '/visit-visa', label: 'Visit visa' },
       { href: '/travel', label: 'Travel & UAE job search' },
-      { href: '/english-classes/adults', label: 'English Academy (IELTS / OET)' },
+      { href: '/english-classes/adults', label: 'English Academy (PTE / IELTS / OET)', note: 'PTE Core, PTE Academic, IELTS, OET & spoken English' },
     ],
   },
   {
@@ -66,18 +66,14 @@ export const helpServiceLinks: PathLink[] = [
   { href: '/nursing-registration', label: 'Nursing registration', note: 'Australia, UK, Canada, USA & more' },
   { href: '/visit-visa', label: 'Visit visa' },
   { href: '/travel', label: 'Travel & UAE job search' },
-  { href: '/english-classes/adults', label: 'English Academy (IELTS / OET)' },
 ]
 
-/** Site directory: pages every visitor may need. */
-export const directoryLinks: PathLink[] = [
-  { href: '/contact', label: 'Contact us' },
-  { href: '/about', label: 'About us' },
-  { href: '/gcma-projects', label: 'GCMA projects' },
-  { href: '/services', label: 'All services' },
-  { href: '/volunteer', label: 'Volunteer' },
-  { href: '/nclex-syllabus', label: 'NCLEX syllabus' },
+/** Paid training courses, listed under "Training" in Our services. */
+export const trainingLinks: PathLink[] = [
+  { href: '/english-classes/adults', label: 'English Academy (PTE / IELTS / OET)', note: 'PTE Core, PTE Academic, IELTS, OET & spoken English' },
+  { href: '/nclex-syllabus', label: 'NCLEX-RN syllabus', note: 'Exam preparation for nurses' },
 ]
+
 
 
 type ContactChannel = PathLink & { external?: boolean; badge?: string }
@@ -100,7 +96,6 @@ type Props = {
 
 /** "I need help": every contact channel on the website. */
 function ContactPanel({ onNavigate }: { onNavigate?: () => void }) {
-  const rest = contactChannels.slice(2)
   return (
     <div className="hero-path-panel overflow-hidden rounded-2xl border border-[color:var(--gold-hair)] bg-[color:var(--paper)] text-left shadow-[0_50px_90px_-40px_rgba(61,31,10,0.55)]">
       <div className="h-[3px] bg-[color:var(--gold-line)]" />
@@ -125,26 +120,37 @@ function ContactPanel({ onNavigate }: { onNavigate?: () => void }) {
           </a>
         </div>
 
-        <ul>
-          {rest.map((c) => (
-            <li key={c.href}>
-              <Link
-                href={c.href}
-                onClick={onNavigate}
-                {...(c.external && c.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="group flex items-start gap-3 border-b border-[rgba(176,138,62,0.18)] px-1 py-2.5 text-sm font-medium text-[color:var(--ink)] transition-colors hover:text-[color:var(--gold-line)]"
-              >
-                <span className="mt-0.5 shrink-0 rounded-full border border-[color:var(--gold-hair)] px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-[color:var(--gold-line)]">
-                  {c.badge}
-                </span>
-                <span className="min-w-0">
-                  {c.label}
-                  <span className="block text-xs font-normal text-[color:var(--ink-soft)]">{c.note}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            className="flex items-center gap-3 rounded-xl bg-[#25D366] px-4 py-3 shadow-sm transition-transform hover:scale-[1.02]"
+            style={{ color: '#ffffff' }}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20" aria-hidden>
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">WhatsApp helpline</span>
+              <span className="block text-xs opacity-90">{WHATSAPP_NUMBER_DISPLAY}</span>
+            </span>
+          </a>
+          <Link
+            href="/contact#get-in-touch-form"
+            onClick={onNavigate}
+            className="flex items-center gap-3 rounded-xl border border-[color:var(--gold-hair)] bg-[color:var(--ivory)] px-4 py-3 text-[color:var(--espresso)] shadow-sm transition-transform hover:scale-[1.02]"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--espresso)]" style={{ color: '#e2b457' }} aria-hidden>
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-base font-semibold">Contact us</span>
+              <span className="block text-xs text-[color:var(--ink-soft)]">Get in touch form</span>
+            </span>
+          </Link>
+        </div>
       </div>
     </div>
   )
@@ -152,13 +158,13 @@ function ContactPanel({ onNavigate }: { onNavigate?: () => void }) {
 
 function LinkList({ links, onNavigate }: { links: PathLink[]; onNavigate?: () => void }) {
   return (
-    <ul className="space-y-0.5">
+    <ul>
       {links.map((l) => (
         <li key={l.href}>
           <Link
             href={l.href}
             onClick={onNavigate}
-            className="group flex items-start justify-between gap-3 border-b border-[rgba(176,138,62,0.18)] px-1 py-2 text-sm font-medium text-[color:var(--ink)] transition-colors hover:text-[color:var(--gold-line)]"
+            className="group flex items-start justify-between gap-3 border-b border-[rgba(176,138,62,0.18)] px-1 py-1.5 text-sm font-medium text-[color:var(--ink)] transition-colors hover:text-[color:var(--gold-line)]"
           >
             <span>
               {l.label}
@@ -172,37 +178,31 @@ function LinkList({ links, onNavigate }: { links: PathLink[]; onNavigate?: () =>
   )
 }
 
-/** "Explore our services": community service (free) on one side, paid services on the other, page directory below. */
+/** "Explore our services": three columns side by side, free community service, paid services, and training. */
 function ServicesPanel({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="hero-path-panel overflow-hidden rounded-2xl border border-[color:var(--gold-hair)] bg-[color:var(--paper)] text-left shadow-[0_50px_90px_-40px_rgba(61,31,10,0.55)]">
-      <div className="grid md:grid-cols-2">
-        <div className="border-t-[3px] border-[#1f5d3a] p-5 md:p-6">
+      <div className="grid md:grid-cols-3">
+        <div className="border-t-[3px] border-[#1f5d3a] px-5 pb-5 pt-4">
           <p className="eyebrow !text-[#1f5d3a]">Free of charge</p>
-          <p className="mb-3 mt-1 font-display text-2xl text-[color:var(--espresso)]">Community service</p>
+          <p className="mb-2 mt-0.5 font-display text-xl text-[color:var(--espresso)]">Community service</p>
           <LinkList links={helpGroups.flatMap((g) => g.links)} onNavigate={onNavigate} />
         </div>
-        <div className="border-t-[3px] border-[color:var(--gold-line)] p-5 md:border-l md:border-l-[color:var(--gold-hair)] md:p-6">
+        {/* Our services: advice & visas plus training courses, under one heading */}
+        <div className="border-t-[3px] border-[color:var(--gold-line)] px-5 pb-5 pt-4 md:col-span-2 md:border-l md:border-l-[color:var(--gold-hair)]">
           <p className="eyebrow">Professional · clear fees</p>
-          <p className="mb-3 mt-1 font-display text-2xl text-[color:var(--espresso)]">Our services</p>
-          <LinkList links={helpServiceLinks} onNavigate={onNavigate} />
+          <p className="mb-2 mt-0.5 font-display text-xl text-[color:var(--espresso)]">Our services</p>
+          <div className="grid gap-x-6 md:grid-cols-2">
+            <div>
+              <p className="mb-1 mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Advice &amp; visas</p>
+              <LinkList links={helpServiceLinks} onNavigate={onNavigate} />
+            </div>
+            <div>
+              <p className="mb-1 mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--ink-soft)] md:mt-1">Training &amp; courses</p>
+              <LinkList links={trainingLinks} onNavigate={onNavigate} />
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="border-t border-[color:var(--gold-hair)] bg-[color:var(--ivory)] px-5 py-3 md:px-6">
-        <nav aria-label="Site directory" className="flex flex-wrap items-center gap-x-1 gap-y-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em]">
-          {directoryLinks.map((l, i) => (
-            <span key={l.href} className="flex items-center">
-              {i > 0 ? <span aria-hidden className="mx-2 text-[color:var(--gold-line)]">·</span> : null}
-              <Link
-                href={l.href}
-                onClick={onNavigate}
-                className={l.href === '/contact' ? 'text-[color:var(--gold-line)] hover:text-[color:var(--espresso)]' : 'text-[color:var(--ink-soft)] hover:text-[color:var(--gold-line)]'}
-              >
-                {l.label}
-              </Link>
-            </span>
-          ))}
-        </nav>
       </div>
     </div>
   )
@@ -227,6 +227,19 @@ export default function HeroPathButtons({ direction = 'up', onNavigate }: Props)
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
+
+  // Panels that open upward must stay below the fixed site header (about 64px + a gap).
+  const [upMaxH, setUpMaxH] = useState<number | null>(null)
+  useEffect(() => {
+    if (!open || direction !== 'up') return
+    const measure = () => {
+      const top = rootRef.current?.getBoundingClientRect().top ?? 0
+      setUpMaxH(Math.max(200, top - 12 - 76))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [open, direction])
 
   const toggle = (w: Exclude<Which, null>) => setOpen((cur) => (cur === w ? null : w))
   const close = () => {
@@ -256,7 +269,7 @@ export default function HeroPathButtons({ direction = 'up', onNavigate }: Props)
   return (
     <div ref={rootRef} className="relative w-full">
       {direction === 'up' && panel ? (
-        <div id="hero-path-panel" className={`absolute bottom-full left-1/2 mb-3 -translate-x-1/2 ${open === 'help' ? 'w-[min(40rem,calc(100vw-2rem))]' : 'w-[min(50rem,calc(100vw-2rem))]'}`}>
+        <div id="hero-path-panel" data-no-swipe style={upMaxH ? { maxHeight: upMaxH } : undefined} className={`absolute bottom-full left-1/2 mb-3 -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl ${open === 'help' ? 'w-[min(40rem,calc(100vw-2rem))]' : 'w-[min(66rem,calc(100vw-2rem))]'}`}>
           {panel}
         </div>
       ) : null}

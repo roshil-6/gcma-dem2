@@ -6,8 +6,10 @@ import { parseClientUploadedBlobRef } from '@/lib/validate-submission-blob-ref'
 
 const REQUIRED = ['fullName', 'dateOfBirth', 'gender', 'mobile', 'address', 'category', 'qualification', 'institution', 'idProofType'] as const
 /** Upload fields: a File (local/dev) or a client-side Blob upload reference (production). */
-const FILES = { idProof: 'ID proof', photo: 'passport-size photo' } as const
-const MAX_MB = { idProof: 10, photo: 5 } as const
+const FILES = { idProof: 'ID proof', photo: 'passport-size photo', signature: 'signature' } as const
+const MAX_MB = { idProof: 10, photo: 5, signature: 5 } as const
+/** Uploads that must be an image (the ID proof may also be a PDF). */
+const IMAGE_ONLY = new Set<string>(['photo', 'signature'])
 const MINOR_CATEGORIES = ['Student (14 - 21 Years)', 'Student (10 - 13 Years)']
 
 export async function POST(request: NextRequest) {
@@ -33,10 +35,10 @@ export async function POST(request: NextRequest) {
         )
       }
       const type = v instanceof File ? v.type : parseClientUploadedBlobRef(v as string)?.contentType ?? ''
-      const okType = key === 'photo' ? type.startsWith('image/') : type.startsWith('image/') || type === 'application/pdf'
+      const okType = IMAGE_ONLY.has(key) ? type.startsWith('image/') : type.startsWith('image/') || type === 'application/pdf'
       if (type && !okType) {
         return NextResponse.json(
-          { success: false, message: `Your ${label} must be ${key === 'photo' ? 'an image' : 'an image or PDF'}.` },
+          { success: false, message: `Your ${label} must be ${IMAGE_ONLY.has(key) ? 'an image' : 'an image or PDF'}.` },
           { status: 400 }
         )
       }
@@ -69,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
 
     const stored = await formDataToSubmissionData(formData, 'volunteer-membership')
-    Object.assign(data, { idProof: stored.idProof, photo: stored.photo })
+    Object.assign(data, { idProof: stored.idProof, photo: stored.photo, signature: stored.signature })
     data.age = age
     data.declarationAcceptedAt = new Date().toISOString()
 

@@ -381,6 +381,33 @@ export default function BookPages({ children, titles }: Props) {
         ) : null}
       </div>
 
+      {/* Previous / next page buttons */}
+      <div data-no-swipe className="absolute bottom-4 right-3 z-[200] flex items-center gap-2 md:bottom-6 md:right-6">
+        <button
+          type="button"
+          onClick={() => goTo(current - 1)}
+          disabled={current <= 0}
+          aria-label="Previous page"
+          className="book-turn-btn"
+        >
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => goTo(current + 1)}
+          disabled={current >= total - 1}
+          aria-label="Next page"
+          className="book-turn-btn book-turn-btn-next"
+        >
+          <span className="hidden sm:inline">Next</span>
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
       {/* Reading progress hairline */}
       <div className="book-progress" aria-hidden>
         <span style={{ width: `${((current + 1) / total) * 100}%` }} />

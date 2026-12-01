@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { contactChannels, helpGroups, helpServiceLinks } from '@/components/HeroPathButtons'
+import { contactChannels, helpGroups, helpServiceLinks, trainingLinks } from '@/components/HeroPathButtons'
 
 type PrimaryNavLink = { href: string; label: string; compactLabel?: string }
 
@@ -10,8 +10,6 @@ const primaryLinks: PrimaryNavLink[] = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About Us' },
   { href: '/gcma-projects', label: 'GCMA Projects', compactLabel: 'Projects' },
-  { href: '/nclex-syllabus', label: 'NCLEX-RN Syllabus', compactLabel: 'NCLEX' },
-  { href: '/contact', label: 'Contact Us' },
 ]
 
 
@@ -89,6 +87,7 @@ export default function SiteHeader() {
                 [
                   { title: 'Community service · free', links: helpGroups.flatMap((g) => g.links) },
                   { title: 'Our services', links: helpServiceLinks },
+                  { title: 'Our services · Training & courses', links: trainingLinks },
                 ],
               ],
             ] as const).map(([key, label, groups]) => (
