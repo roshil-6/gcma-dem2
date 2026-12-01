@@ -187,7 +187,7 @@ export default function VolunteerPage() {
             >
               {!acceptedTerms ? (
                 <div className="sticky top-4 z-10 -mx-2 rounded-xl border border-gold-metallic/60 bg-[#fff8e8] px-4 py-3 text-center text-sm font-semibold text-[#6e531d] shadow">
-                  🔒 Please read and accept the rules &amp; regulations to unlock this form.
+                  Please read and accept the rules &amp; regulations to start this form.
                 </div>
               ) : null}
               <fieldset disabled={isSubmitting || !acceptedTerms} className={`space-y-3 ${acceptedTerms ? '' : 'opacity-50'}`}>
