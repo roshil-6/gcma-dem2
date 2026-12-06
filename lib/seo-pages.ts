@@ -196,17 +196,6 @@ export const seoPages = {
       'school English support',
     ],
   }),
-  englishPrivateStudents: buildPageMetadata({
-    title: 'English Classes for Private School Students',
-    description:
-      'English classes for private school students focused on fluency, academic communication, and exam preparation for future study abroad pathways.',
-    path: '/english-classes/private-students',
-    keywords: [
-      'private school English classes',
-      'student English coaching',
-      'academic English support',
-    ],
-  }),
   gcmaProjects: buildPageMetadata({
     title: 'GCMA Community Projects and Outreach',
     description:

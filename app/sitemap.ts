@@ -27,7 +27,6 @@ const routes = [
   '/nurses/usa',
   '/english-classes/adults',
   '/english-classes/govt-students',
-  '/english-classes/private-students',
   '/break-the-silence/student-tutor',
   '/gcma-projects',
   '/nclex-syllabus',

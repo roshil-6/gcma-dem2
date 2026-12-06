@@ -19,8 +19,7 @@ export const helpGroups: PathGroup[] = [
     links: [
       { href: '/services#immigration-fraud', label: 'Report a scam', note: 'Immigration fraud & cheating agents' },
       { href: '/charity-support', label: 'Charity & medical aid', note: 'Medical assistance, girl-student education' },
-      { href: '/english-classes/govt-students', label: 'English classes — Govt school students' },
-      { href: '/english-classes/private-students', label: 'English classes — Private school students' },
+      { href: '/english-classes/govt-students', label: 'Free English classes', note: 'Only for government school students' },
       { href: '/break-the-silence/student-tutor', label: 'Break the Silence — student / tutor' },
       { href: '/volunteer', label: 'Become a volunteer', note: 'GCMA – Together for Humanity' },
     ],
