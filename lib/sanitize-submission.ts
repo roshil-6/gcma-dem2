@@ -1,4 +1,4 @@
-import { isStoredFileValue } from '@/lib/upload-file-value'
+import { blobAccessOf, isStoredFileValue } from '@/lib/upload-file-value'
 
 const MAX_FIELDS = 80
 const MAX_KEY_LENGTH = 64
@@ -32,7 +32,7 @@ export function sanitizeSubmissionData(input: Record<string, unknown>): Record<s
         size: Number(f.size) || 0,
         contentType: String(f.contentType || 'application/octet-stream').slice(0, 100),
         storage: f.storage,
-        ...(f.storage === 'vercel-blob' ? { url: f.url, pathname: f.pathname } : { localRelativePath: f.localRelativePath }),
+        ...(f.storage === 'vercel-blob' ? { access: blobAccessOf(f), url: f.url, pathname: f.pathname } : { localRelativePath: f.localRelativePath }),
       }
     }
   }

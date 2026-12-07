@@ -7,6 +7,8 @@ export type StoredFileValue = {
   size: number
   contentType: string
   storage: 'vercel-blob' | 'local'
+  /** Vercel Blob access level. Missing on older rows, which were all public. */
+  access?: 'public' | 'private'
   url?: string
   pathname?: string
   localRelativePath?: string
@@ -21,6 +23,22 @@ export function isTrustedBlobUrl(url: unknown): url is string {
   } catch {
     return false
   }
+}
+
+/** Private Blob stores serve files from a `.private.` host. */
+export function blobAccessOf(v: { access?: unknown; url?: unknown }): 'public' | 'private' {
+  if (v.access === 'private' || v.access === 'public') return v.access
+  try {
+    return new URL(String(v.url)).hostname.includes('.private.') ? 'private' : 'public'
+  } catch {
+    return 'public'
+  }
+}
+
+/** Admin-only link that streams an uploaded file through the site (the storage link is never shown). */
+export function adminFileHref(v: StoredFileValue): string {
+  if (v.storage === 'vercel-blob') return `/api/admin/submission-file?blob=${encodeURIComponent(v.url ?? '')}`
+  return `/api/admin/submission-file?rel=${encodeURIComponent(v.localRelativePath ?? '')}`
 }
 
 export function isStoredFileValue(v: unknown): v is StoredFileValue {

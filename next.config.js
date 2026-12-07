@@ -21,7 +21,9 @@ const nextConfig = {
       { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
     ]
     return [
-      { source: '/:path*', headers: security },
+      // The admin file route sets its own stricter sandbox policy.
+      { source: '/((?!api/admin/submission-file).*)', headers: security },
+      { source: '/api/admin/submission-file', headers: security.filter((h) => h.key !== 'Content-Security-Policy') },
       // Keep admin pages and data out of caches and search results.
       {
         source: '/admin/:path*',
