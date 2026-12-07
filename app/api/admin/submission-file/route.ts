@@ -1,17 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import fs from 'fs/promises'
 import path from 'path'
 import { resolveSafeUploadFile } from '@/lib/upload-storage'
-import { getConfiguredAdminPassword } from '@/lib/admin-auth'
-
-async function isAuthenticated(): Promise<boolean> {
-  const cookieStore = await cookies()
-  const authToken = cookieStore.get('admin-auth')
-  const adminPassword = getConfiguredAdminPassword()
-  if (!adminPassword) return false
-  return authToken?.value === adminPassword
-}
+import { isAdminRequest } from '@/lib/admin-auth'
 
 function guessContentType(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase()
@@ -31,7 +22,7 @@ function guessContentType(filePath: string): string {
 
 /** Authenticated download for files stored under data/uploads/ (local dev). */
 export async function GET(request: NextRequest) {
-  if (!(await isAuthenticated())) {
+  if (!(await isAdminRequest())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -52,6 +43,8 @@ export async function GET(request: NextRequest) {
     return new NextResponse(buf, {
       headers: {
         'Content-Type': type,
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
         'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
       },
     })

@@ -1,9 +1,11 @@
+import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import type { SubmissionType } from './submission-types'
 import { SUBMISSION_TYPES } from './submission-types'
 import { ensureSubmissionsSchema, getSql } from './db'
 import { MissingDatabaseUrlError } from './submission-api-errors'
+import { sanitizeSubmissionData } from './sanitize-submission'
 
 export type { SubmissionType }
 export {
@@ -117,9 +119,9 @@ export async function saveSubmission(
   data: Record<string, any>
 ): Promise<Submission> {
   const submission: Submission = {
-    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`,
     type,
-    data,
+    data: sanitizeSubmissionData(data),
     submittedAt: new Date().toISOString(),
     status: 'pending',
   }

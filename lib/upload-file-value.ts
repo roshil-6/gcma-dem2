@@ -12,12 +12,26 @@ export type StoredFileValue = {
   localRelativePath?: string
 }
 
+/** Only https links on Vercel Blob hosts count as uploaded files (blocks javascript: and look-alike links). */
+export function isTrustedBlobUrl(url: unknown): url is string {
+  if (typeof url !== 'string') return false
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && u.hostname.endsWith('.blob.vercel-storage.com')
+  } catch {
+    return false
+  }
+}
+
 export function isStoredFileValue(v: unknown): v is StoredFileValue {
   if (!v || typeof v !== 'object') return false
   const o = v as Record<string, unknown>
   if (typeof o.filename !== 'string') return false
-  if (o.storage === 'vercel-blob' && typeof o.url === 'string') return true
-  if (o.storage === 'local' && typeof o.localRelativePath === 'string') return true
+  if (o.storage === 'vercel-blob') return isTrustedBlobUrl(o.url)
+  if (o.storage === 'local') {
+    const p = o.localRelativePath
+    return typeof p === 'string' && p.startsWith('data/uploads/') && !p.includes('..')
+  }
   return false
 }
 

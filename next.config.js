@@ -10,6 +10,29 @@ const nextConfig = {
       { source: '/english-classes/govt-students', destination: '/english-classes/school-students', permanent: true },
     ]
   },
+  poweredByHeader: false,
+  async headers() {
+    const security = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+      { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+    ]
+    return [
+      { source: '/:path*', headers: security },
+      // Keep admin pages and data out of caches and search results.
+      {
+        source: '/admin/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      { source: '/api/admin/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+    ]
+  },
   async rewrites() {
     return [{ source: '/favicon.ico', destination: '/favicon.svg' }]
   },
