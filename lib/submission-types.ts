@@ -39,7 +39,7 @@ export const SUBMISSION_TYPE_LABELS: Record<SubmissionType, string> = {
   'immigration-fraud': 'Report a scam (Immigration fraud)',
   'medical-assistance': 'Medical assistance',
   'education-support': 'Charity — Girl student education support',
-  'english-govt-students': 'English classes — Government school students',
+  'english-govt-students': 'English classes — School students',
   'english-private-students': 'English classes — Private school students',
   'english-academy': 'English Academy (adults / exam prep)',
   'bts-student': 'Break the Silence — Student',

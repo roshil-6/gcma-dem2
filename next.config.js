@@ -5,8 +5,9 @@ const nextConfig = {
     return [
       // Avoid Search Console / crawlers hitting a non-canonical path and getting HTML (404 page)
       { source: '/sitemap', destination: '/sitemap.xml', permanent: true },
-      // English classes are only for government school students now.
-      { source: '/english-classes/private-students', destination: '/english-classes/govt-students', permanent: true },
+      // English classes are for school students; old addresses point to the one page.
+      { source: '/english-classes/private-students', destination: '/english-classes/school-students', permanent: true },
+      { source: '/english-classes/govt-students', destination: '/english-classes/school-students', permanent: true },
     ]
   },
   async rewrites() {

@@ -288,7 +288,7 @@ export default function GCMAProjectsPage() {
               <div className="p-6">
                 <h4 className="text-xl font-bold text-[#6e531d] mb-3">English Education</h4>
                 <p className="text-[#4a4238] text-sm leading-relaxed">
-                  Free English speaking classes, only for government school students.
+                  Free English speaking classes for school students.
                 </p>
               </div>
             </div>
