@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { contactChannels, helpGroups, helpServiceLinks, trainingLinks } from '@/components/HeroPathButtons'
 
 type PrimaryNavLink = { href: string; label: string; compactLabel?: string }
@@ -13,12 +14,32 @@ const primaryLinks: PrimaryNavLink[] = [
 ]
 
 
+/** Staff-only shortcut: tap the GCMA logo this many times quickly to open the admin login. */
+const STAFF_TAPS = 5
+const STAFF_TAP_WINDOW_MS = 3000
+
+/** Counts quick taps on the logo; on the last one it unlocks and opens the admin login. */
+function useStaffTaps() {
+  const router = useRouter()
+  const taps = useRef<number[]>([])
+  return (e: React.MouseEvent) => {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((t) => now - t < STAFF_TAP_WINDOW_MS), now]
+    if (taps.current.length < STAFF_TAPS) return
+    taps.current = []
+    e.preventDefault()
+    document.cookie = 'gcma-staff=1; path=/; max-age=2592000; samesite=lax'
+    router.push('/admin/login')
+  }
+}
+
 const mobileNavLinkClass =
   'block border-b border-[color:var(--gold-hair)] px-1 py-3.5 font-display text-xl text-[color:var(--espresso)] transition-colors hover:text-[color:var(--gold-line)]'
 
 export default function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileSection, setMobileSection] = useState<'help' | 'services' | null>(null)
+  const onLogoTap = useStaffTaps()
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
@@ -44,7 +65,10 @@ export default function SiteHeader() {
         <Link 
           href="/" 
           className="wordmark text-lg"
-          onClick={closeMobileMenu}
+          onClick={(e) => {
+            closeMobileMenu()
+            onLogoTap(e)
+          }}
         >
           GCMA
         </Link>
@@ -122,7 +146,7 @@ export default function SiteHeader() {
 
       <nav aria-label="Primary" className="site-header-bar fixed inset-x-0 top-0 z-[160] hidden md:block">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-6 lg:px-10">
-          <Link href="/" className="group flex shrink-0 flex-col leading-none" aria-label="GCMA home">
+          <Link href="/" className="group flex shrink-0 flex-col leading-none" aria-label="GCMA home" onClick={onLogoTap}>
             <span className="wordmark text-xl lg:text-2xl">GCMA</span>
             <span className="eyebrow mt-1 hidden !text-[0.52rem] !tracking-[0.3em] lg:block">Together for humanity</span>
           </Link>
